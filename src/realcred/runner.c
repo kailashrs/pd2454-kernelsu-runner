@@ -1,5 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * CVE-2026-99491 - HID wacom: dangling sibling touch_input UAF -> controlled call
+ * PD2454 port: vivo X200 Ultra, 6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k
+ * Derived from aapplle/uhidroot native/tool (GPL-2.0) and the upstream
+ * CVE-2026-99491 real_cred chain (woshigenm/CVE-2026-99491).
+ * Original banner:
  * Target : HONOR YLP-W00, kernel 6.12.58-android16-6-g142ddad31e60 (117)
  * Kernel : drivers/hid/wacom_wac.c as of 6.12.58 (pre-6.12.117 fix
  *          ef32877368a7 / 1178927ffa54)

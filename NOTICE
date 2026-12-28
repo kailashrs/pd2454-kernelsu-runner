@@ -17,3 +17,8 @@ LICENSES/INHERITED-NOTICE.txt. Its historical Xiaomi/CVE-2026-64560 wording
 is not a description of this PD2454/CVE-2026-98260 runner. The historical
 OnePlus banner in timer.c likewise describes the original port, not the
 validated target. No assertion of authorship over upstream code is made.
+
+src/realcred/: CVE-2026-99491 + CVE-2026-98499 bootstrap for
+6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k, derived from
+aapplle/uhidroot (GPL-2.0) and woshigenm/CVE-2026-99491 (GPL-2.0-only).
+See LICENSES/GPL-2.0-only.txt.

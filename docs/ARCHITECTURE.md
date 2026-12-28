@@ -6,6 +6,13 @@ target-by-target reverse-engineering record is in
 [`FINDINGS.md`](FINDINGS.md). Everything here describes the code in this
 repository.
 
+> **17.2.14.8 note.** The 6.6.127-g74f250df7ca1 kernel patches
+> CVE-2026-98260. On that build `vvlogd fake` runs `src/realcred/runner.c`
+> (CVE-2026-99491 + CVE-2026-98499), taking forged full-cap credentials via
+> `setcon` and then reusing the guard-handshake and `ksu_stage.sh` stages
+> below. The timer-specific sections describe the legacy
+> `src/timer/timer.c` bootstrap retained for 17.2.10.6–17.2.13.3.
+
 ```
 host:  run.sh ──(adb, SERIAL)──► /data/local/tmp/vvlogd fake
               │
@@ -258,9 +265,9 @@ failed plant parks instead of reaping, and *reboot is the only cleanup*.
 
 ## 3. The load tooling
 
-### 3.1 `ksu_stage.sh` (embedded in timer.c; mirrored in `src/ksu_stage.sh`)
+### 3.1 `ksu_stage.sh` (embedded in both runners; mirrored in `src/ksu_stage.sh`)
 
-`tests/check_stage.py` enforces that the embedded copy in `timer.c` is
+`tests/check_stage.py` enforces that the embedded copy in `src/realcred/runner.c` is
 byte-identical to `src/ksu_stage.sh` — edit both together. The script:
 
 1. short-circuits to `KSU_LOADED` + `enforce=1` if `kernelsu` is already

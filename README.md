@@ -18,16 +18,17 @@ This repository contains source, not prebuilt executables or OEM firmware.
 
 ## Exact validated target
 
-Two kernel lines are accepted, newest first:
+The current validated target is OriginOS 7 **17.2.14.8.W10.V000L1**,
+kernel `6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k`
+(fingerprint `vivo/PD2454/PD2454:17/CP2A.260605.016_V000L1/261223203826:user/release-keys`).
+Its kernel Image is byte-identical to 17.2.13.4; CVE-2026-98260 is patched
+there, so this build uses the CVE-2026-99491 + CVE-2026-98499 chain in
+`src/realcred/runner.c`.
 
-- `6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k` — OriginOS 7
-  17.2.11.5, 17.2.12.0 and 17.2.13.3.W10.V000L1: all three ship this
-  kernel Image byte-identical (13.3 incremental `261119010622`); only
-  the boot-image fingerprint changes. The fingerprint for this pair is
-  advisory (logged, not enforced) until pinned from a real flash.
-- `6.6.127-android15-8-g3b723d0e8507-abogki558056638-4k` — 17.2.10.6,
-  fingerprint `vivo/PD2454/PD2454:17/CP2A.260605.016_V000L1/261030013318:user/release-keys`
-  (live-proven build).
+Legacy 17.2.10.6 through 17.2.13.3 builds use `src/timer/timer.c`
+(CVE-2026-98260). Both runner paths share the `hkd` guard handshake and
+embedded `ksu_stage.sh`. The host `run.sh` targets 17.2.14.8; the
+InfinityLock app stages both runner variants and selects by kernel.
 
 Android 17 / OriginOS 7; ARM64, 4 KiB pages. KernelSU source: the
 [`codex/pd2454-hardening`](https://github.com/kailashrs/KernelSU/tree/codex/pd2454-hardening)
@@ -41,10 +42,11 @@ support by this runner. Do not bypass the checks to try another firmware.
 
 | Component | Purpose |
 | --- | --- |
-| `src/timer/timer.c` | CVE-2026-98260 bootstrap, root credentials, current-boot slide and OEM pre-load gates; parks unsafe-to-reap holders |
-| `src/ksupatch.c` | Validate the matched ELF and bind 50 function symbols using that boot's slide; no instruction rewriting or data snapshots |
+| `src/realcred/runner.c` | CVE-2026-99491 + CVE-2026-98499 bootstrap for 17.2.13.4/17.2.14.8, forged real_cred/setcon, guard neutralization and KSU stage orchestration |
+| `src/timer/timer.c` | Legacy CVE-2026-98260 bootstrap for 17.2.10.6–17.2.13.3 |
+| `src/ksupatch.c` | Validate the matched ELF and bind 50 function symbols using that boot's slide (dual target table); no instruction rewriting or data snapshots |
 | `src/insmodf.c` | One `finit_module` call, flags zero, preserved errno; no forced-load fallback |
-| `src/ksu_stage.sh` | Readable copy of the stage embedded in timer.c; require KernelSU `Live` and restore enforcing on success |
+| `src/ksu_stage.sh` | Readable copy of the stage embedded in both runners; require KernelSU `Live` and restore enforcing on success |
 | `run.sh` | The single host entrypoint for device discovery/checks, payload staging, launch monitoring, evidence collection, and bounded reboot/retries |
 
 KernelSU itself now resolves its private data, initializes credentials and
