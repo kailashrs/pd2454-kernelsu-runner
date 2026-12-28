@@ -2,7 +2,7 @@
 from pathlib import Path
 import os, subprocess, tempfile
 root=Path(__file__).resolve().parents[1]
-source=(root/'src/timer/timer.c').read_text()
+source=(root/'src/realcred/runner.c').read_text()
 a=source.index('static void hkd_capture_diag(void)\n{')
 b=source.index('\n/* Child side:',a)
 body=source[a:b]

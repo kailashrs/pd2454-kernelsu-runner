@@ -5,7 +5,14 @@ from elf_audit import ELF
 if len(sys.argv)!=3:raise SystemExit('usage: test_binder.py <unrelocated-module.ko> <sanitized-binder>')
 raw=Path(sys.argv[1]).resolve();exe=Path(sys.argv[2]).resolve();m=ELF(raw)
 source=(ROOT.parent/'src/ksupatch.c').read_text()
-table={n:int(v,16) for n,v in re.findall(r'\{"([^"\n]+)", UINT64_C\((0x[0-9a-f]+)\)\}',source)}
+tables={}
+for tname,body in re.findall(r'static const struct target (functions_\w+)\[\] = \{(.*?)\n\};',source,re.S):
+    tables[tname]={n:int(v,16) for n,v in re.findall(r'\{"([^"\n]+)", UINT64_C\((0x[0-9a-f]+)\)\}',body)}
+profiles=dict((vm,tn) for vm,tn in re.findall(r'\{"(vermagic=[^"]+)",\s*(functions_\w+)',source,re.S))
+module_vermagic=re.search(rb'vermagic=[^\x00]+',raw.read_bytes()).group(0).decode()
+assert module_vermagic in profiles, module_vermagic
+table=tables[profiles[module_vermagic]]
+assert len(table)==50, len(table)
 slide=0x200000
 with tempfile.TemporaryDirectory(prefix='ksu-binder-') as temp:
  d=Path(temp);out=d/'out.ko'

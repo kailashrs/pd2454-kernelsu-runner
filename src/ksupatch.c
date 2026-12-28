@@ -31,7 +31,8 @@ _Static_assert(sizeof(Ehdr)==64 && sizeof(Shdr)==64 && sizeof(Sym)==24 && sizeof
 
 enum { PROGBITS=1, SYMTAB=2, STRTAB=3, RELA=4, NOBITS=8, ALLOC=2, EXEC=4, ABS=0xfff1 };
 struct target { const char *name; uint64_t address; };
-static const struct target functions[] = {
+struct target_profile { const char *vermagic; const struct target *functions; size_t count; };
+static const struct target functions_gd489d4ad2a70[] = {
     {"path_umount", UINT64_C(0xffffffc0803fdda8)},
     {"strncpy_from_user_nofault", UINT64_C(0xffffffc0802de9a0)},
     {"filp_open", UINT64_C(0xffffffc0803ca354)},
@@ -83,7 +84,67 @@ static const struct target functions[] = {
     {"avtab_insert_nonunique", UINT64_C(0xffffffc08064b7c0)},
     {"change_pid", UINT64_C(0xffffffc0800dd044)},
 };
-static const char vermagic[] = "vermagic=6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k SMP preempt mod_unload modversions aarch64";
+static const struct target functions_g74f250df7ca1[] = {
+    {"path_umount", UINT64_C(0xffffffc0803fded4)},
+    {"strncpy_from_user_nofault", UINT64_C(0xffffffc0802de8e4)},
+    {"filp_open", UINT64_C(0xffffffc0803ca47c)},
+    {"__arm64_sys_close", UINT64_C(0xffffffc0803cae88)},
+    {"kallsyms_lookup_size_offset", UINT64_C(0xffffffc0801ace8c)},
+    {"anon_inode_getfile_secure", UINT64_C(0xffffffc080436850)},
+    {"ns_get_path", UINT64_C(0xffffffc08041fa40)},
+    {"ksys_unshare", UINT64_C(0xffffffc0800af430)},
+    {"path_mount", UINT64_C(0xffffffc0803ff910)},
+    {"__arm64_sys_setns", UINT64_C(0xffffffc0800e39b8)},
+    {"set_fs_pwd", UINT64_C(0xffffffc08041df30)},
+    {"kallsyms_lookup_name", UINT64_C(0xffffffc0801ac59c)},
+    {"kallsyms_lookup", UINT64_C(0xffffffc0801ad0b4)},
+    {"kallsyms_on_each_symbol", UINT64_C(0xffffffc0801acb84)},
+    {"strrchr", UINT64_C(0xffffffc0810345f8)},
+    {"kernel_read", UINT64_C(0xffffffc0803cbdf0)},
+    {"task_work_add", UINT64_C(0xffffffc0800ddd30)},
+    {"kernel_write", UINT64_C(0xffffffc0803cc408)},
+    {"groups_alloc", UINT64_C(0xffffffc0800ea114)},
+    {"groups_sort", UINT64_C(0xffffffc0800ea1a4)},
+    {"set_groups", UINT64_C(0xffffffc0800ea250)},
+    {"alloc_uid", UINT64_C(0xffffffc0800c3a84)},
+    {"set_cred_ucounts", UINT64_C(0xffffffc0800e5c80)},
+    {"commit_creds", UINT64_C(0xffffffc0800e5cf4)},
+    {"seccomp_filter_release", UINT64_C(0xffffffc0801ddbfc)},
+    {"abort_creds", UINT64_C(0xffffffc0800e5698)},
+    {"strchrnul", UINT64_C(0xffffffc08105366c)},
+    {"kstrtoull", UINT64_C(0xffffffc08071c734)},
+    {"ext4_unregister_sysfs", UINT64_C(0xffffffc080506f1c)},
+    {"copy_from_user_nofault", UINT64_C(0xffffffc0802de698)},
+    {"copy_to_user_nofault", UINT64_C(0xffffffc0802de7b0)},
+    {"security_secctx_to_secid", UINT64_C(0xffffffc080633c00)},
+    {"avc_ss_reset", UINT64_C(0xffffffc080636adc)},
+    {"selnl_notify_policyload", UINT64_C(0xffffffc080647f9c)},
+    {"selinux_status_update_policyload", UINT64_C(0xffffffc080648f60)},
+    {"symtab_search", UINT64_C(0xffffffc08064a404)},
+    {"symtab_insert", UINT64_C(0xffffffc08064a308)},
+    {"ebitmap_set_bit", UINT64_C(0xffffffc080649398)},
+    {"ebitmap_get_bit", UINT64_C(0xffffffc080649338)},
+    {"policydb_filenametr_search", UINT64_C(0xffffffc08064cde4)},
+    {"__hashtab_insert", UINT64_C(0xffffffc080649f74)},
+    {"policydb_destroy", UINT64_C(0xffffffc08064cf98)},
+    {"policydb_write", UINT64_C(0xffffffc08064f584)},
+    {"policydb_read", UINT64_C(0xffffffc08064d7ec)},
+    {"avtab_search_node", UINT64_C(0xffffffc08064bbd4)},
+    {"avtab_alloc", UINT64_C(0xffffffc08064be68)},
+    {"avtab_destroy", UINT64_C(0xffffffc08064bda0)},
+    {"avtab_search_node_next", UINT64_C(0xffffffc08064bd18)},
+    {"avtab_insert_nonunique", UINT64_C(0xffffffc08064b978)},
+    {"change_pid", UINT64_C(0xffffffc0800dd044)},
+};
+static const struct target_profile profiles[] = {
+    {"vermagic=6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k SMP preempt mod_unload modversions aarch64",
+     functions_gd489d4ad2a70, sizeof(functions_gd489d4ad2a70)/sizeof(functions_gd489d4ad2a70[0])},
+    {"vermagic=6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k SMP preempt mod_unload modversions aarch64",
+     functions_g74f250df7ca1, sizeof(functions_g74f250df7ca1)/sizeof(functions_g74f250df7ca1[0])},
+};
+static const struct target *g_functions;
+static size_t g_nfunctions;
+static const char *g_vermagic;
 static const char *forbidden[] = {
     "selinux_state", "selinux_blob_sizes", "mntns_operations", "init_mm", "__tracepoint_sys_enter",
 };
@@ -181,7 +242,18 @@ static unsigned char *function_body(const struct image *m,Sym *s)
 }
 static int profile(const struct image *m)
 {
-    if (!metadata_has(m,"ksu_no_text_poke=1") || !metadata_has(m,"ksu_self_resolved_data=1") || !metadata_has(m,vermagic))
+    if (!metadata_has(m,"ksu_no_text_poke=1") || !metadata_has(m,"ksu_self_resolved_data=1"))
+        return fail("wrong profile or target vermagic");
+    g_functions=NULL; g_nfunctions=0; g_vermagic=NULL;
+    for (size_t pi=0; pi<sizeof(profiles)/sizeof(profiles[0]); pi++) {
+        if (metadata_has(m,profiles[pi].vermagic)) {
+            g_functions=profiles[pi].functions;
+            g_nfunctions=profiles[pi].count;
+            g_vermagic=profiles[pi].vermagic;
+            break;
+        }
+    }
+    if (!g_vermagic)
         return fail("wrong profile or target vermagic");
     Shdr *v=section_named(m,"__versions"),*mod=section_named(m,".gnu.linkonce.this_module");
     if (!v || v->size || !mod || mod->size!=0x600) return fail("module ABI/version metadata mismatch");
@@ -207,7 +279,7 @@ static int profile(const struct image *m)
 static int map_index(const char *name)
 {
     if (!name) return -1;
-    for (size_t i=0;i<sizeof(functions)/sizeof(functions[0]);i++) if (!strcmp(name,functions[i].name)) return (int)i;
+    for (size_t i=0;i<g_nfunctions;i++) if (!strcmp(name,g_functions[i].name)) return (int)i;
     return -1;
 }
 static int relocations(const struct image *m)
@@ -236,15 +308,16 @@ static int relocations(const struct image *m)
 }
 static int bind_symbols(struct image *m,uint64_t slide)
 {
-    unsigned seen[sizeof(functions)/sizeof(functions[0])]={0}; unsigned count=0;
+    if (!g_functions || !g_nfunctions || g_nfunctions>128) return fail("target profile not selected");
+    unsigned seen[128]={0}; unsigned count=0;
     for (size_t i=1;i<m->nsymbols;i++) {
         Sym *s=&m->symbols[i]; int k=map_index(symname(m,i)); if (k<0) continue;
         if (s->shndx || (s->info>>4)!=1 || seen[k]) return fail("expected fresh unique undefined function import");
-        if (slide>UINT64_MAX-functions[k].address) return fail("function address overflow");
-        s->shndx=ABS; s->value=functions[k].address+slide; seen[k]=1; count++;
+        if (slide>UINT64_MAX-g_functions[k].address) return fail("function address overflow");
+        s->shndx=ABS; s->value=g_functions[k].address+slide; seen[k]=1; count++;
     }
-    for (size_t i=0;i<sizeof(seen)/sizeof(seen[0]);i++) if (!seen[i]) return fail("required function import absent");
-    printf("KSUPATCH_BOUND %u function symbols; no instruction or section changes\n",count);
+    for (size_t i=0;i<g_nfunctions;i++) if (!seen[i]) return fail("required function import absent");
+    printf("KSUPATCH_BOUND %u function symbols (%s); no instruction or section changes\n",count,g_vermagic);
     return 0;
 }
 static int write_atomic(const struct image *m,const char *path)

@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 # Get the logger directly from the shipped timer source.
-timer = (Path(__file__).resolve().parents[1]/'src/timer/timer.c').read_text()
+timer = (Path(__file__).resolve().parents[1]/'src/realcred/runner.c').read_text()
 a = timer.index('static void logf(const char *fmt, ...)\n{', timer.index('static void logf(const char *fmt, ...);')+1)
 b = timer.index('\n}', a)+2
 logger = timer[a:b]

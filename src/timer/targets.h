@@ -271,6 +271,42 @@ static const struct target g_targets[] = {
     },
     {
         /*
+         * 6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k
+         * vivo X200 Ultra (PD2454) OriginOS 7, 17.2.13.4 / 17.2.14.8.
+         * NOTE: CVE-2026-98260 is PATCHED on this build; the active
+         * bootstrap is CVE-2026-99491 + 98499 in src/realcred/. This
+         * entry only keeps the target table complete (layout constants
+         * match the 6.6.127 family; statics verified from vmlinux-oos7-134).
+         */
+        .prefix = "6.6.127-android15-8-g74f250df7ca1",
+        .static_timer_site = 0xffffffc080198000ULL,
+        .timer_site_low21 = 0x198000ULL,
+        .selinux_state_static = 0xffffffc08239a170ULL,
+        .panic_on_warn_static = 0xffffffc08214ac0cULL,
+        .copy_process_low21 = 0xac790ULL,
+        .root_user_static = 0xffffffc08216f108ULL,
+        .init_user_ns_static = 0xffffffc08216ee78ULL,
+        .init_ucounts_static = 0xffffffc082170bd8ULL,
+        .init_groups_static = 0xffffffc082170668ULL,
+        .tp_sys_exit_static = 0xffffffc0822f3760ULL,
+        .timer_alloc = 0x108ULL,
+        .cred_req = 0xb8ULL,
+        .cred_alloc = 0xc0ULL,
+        .cred_uid_off = 0x8ULL,
+        .off_task_cred = 0x820ULL,
+        .task_alloc_bytes = 0x12c0ULL,
+        .fullcap = 0x1ffffffffffULL,
+        .selinux_blob_off = 0x0ULL,
+        .selinux_sid_kernel = 1U,
+        .vr_tag_a_off = 0x06ULL,
+        .vr_tag_b_off = 0x2cULL,
+        .tracepoint_funcs_off = 0x48ULL,
+        .modules_disabled_static = 0xffffffc08237b800ULL,
+        .kprobes_disarm_static = 0xffffffc08237ee80ULL,
+        .kptr_restrict_static = 0xffffffc08215baf8ULL,
+    },
+    {
+        /*
          * 6.12.58-android16-6-g09eda8c8505a-ab15950084-4k
          * ci.android.com build 15950084. Derived from this build's vmlinux
          * (kallsyms + disasm + BTF): statics above, layouts below.

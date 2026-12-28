@@ -13,7 +13,7 @@ stripper="$NDK/toolchains/llvm/prebuilt/$host_tag/bin/llvm-strip"
 python3 tests/check_stage.py
 mkdir -p bin
 "$compiler" -O2 -std=gnu11 -static -fno-stack-protector -fno-pic -no-pie \
- -Wall -Wextra -Isrc/timer src/timer/timer.c -o bin/ic98260 -pthread \
+ -Wall -Wextra -Isrc/realcred src/realcred/runner.c -o bin/ic98260 -pthread \
  -Wl,--gc-sections -Wl,-z,norelro
 for helper in ksupatch insmodf; do
  "$compiler" -O2 -static -Wall -Wextra "src/$helper.c" -o "bin/$helper"

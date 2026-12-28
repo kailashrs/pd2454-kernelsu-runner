@@ -24,12 +24,12 @@ done
 # fingerprint makes that pair's fingerprint advisory: it is logged for the
 # record but not enforced, until it can be pinned from a real flash.
 TARGET_PAIRS=(
-    # gd489d4ad2a70 is shared by 17.2.11.5, 17.2.12.0 and 17.2.13.3:
-    # all three boot images ship the kernel byte-identical (12.0 carved
-    # 2026-11-13, 13.3 carved 2026-11-20, sha256-matched); only the AVB
-    # descriptor fingerprint timestamp changed.
-    '6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k|'
-    '6.6.127-android15-8-g3b723d0e8507-abogki558056638-4k|vivo/PD2454/PD2454:17/CP2A.260605.016_V000L1/261030013318:user/release-keys'
+    # OriginOS 7 17.2.14.8.W10 (same kernel release as 17.2.13.4.W10):
+    # CVE-2026-99491 + CVE-2026-98499 bootstrap (src/realcred/runner.c).
+    '6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k|vivo/PD2454/PD2454:17/CP2A.260605.016_V000L1/261223203826:user/release-keys'
+    # Legacy CVE-2026-98260 kernels (gd489d4ad2a70 / g3b723d0e8507) are
+    # handled by src/timer/timer.c and are intentionally not paired with
+    # the 99491 runner staged below.
 )
 ROOT=$(cd -- "$(dirname -- "$0")" && pwd)
 LOG_ROOT="$ROOT/logs"
