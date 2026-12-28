@@ -142,6 +142,7 @@ static int check_section(const char *nm, uint32_t typ,
                          uint64_t sz, int *fails)
 {
     uint64_t ci = count_ci(img + off, sz, "ksu");
+    uint64_t allowed = 0;
 
     (void)typ;
     if (!strncmp(nm, ".rodata", 7))
@@ -153,11 +154,19 @@ static int check_section(const char *nm, uint32_t typ,
     if (strcmp(nm, ".modinfo") && strcmp(nm, ".gnu.linkonce.this_module") &&
         strcmp(nm, ".strtab") && strcmp(nm, ".BTF"))
         return 0; /* non-target sections are covered by the byte-diff */
-    if (ci)
+    /* The module protocol compatibility markers in .modinfo are checked by
+     * ksupatch/test_binder and intentionally kept. */
+    if (!strcmp(nm, ".modinfo"))
+    {
+        allowed += count_ci(img + off, sz, "ksu_no_text_poke=1");
+        allowed += count_ci(img + off, sz, "ksu_self_resolved_data=1");
+    }
+    if (ci > allowed)
     {
         fprintf(stderr, "FAIL %-26s %llu case-insensitive 'ksu' tokens "
-                        "remain\n",
-                nm, (unsigned long long)ci);
+                        "remain (allowed protocol markers=%llu)\n",
+                nm, (unsigned long long)(ci - allowed),
+                (unsigned long long)allowed);
         (*fails)++;
     }
     return 0;
