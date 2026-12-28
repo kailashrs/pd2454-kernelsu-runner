@@ -75,7 +75,7 @@
   "selinux_initialized_off": 1,
   "selinux_restore_value": 256,
   "spray_pairs": 24,
-  "spray_len": 1664,
+  "spray_len": 1584,
   "spray_count": 4096,
   "spray_spread_ms": 300,
   "spray_burst_min": 512,

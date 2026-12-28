@@ -79,7 +79,7 @@ static const char g_embedded_profile[] =
     "    \"selinux_initialized_off\": 1,\n"
     "    \"selinux_restore_value\": 256,\n"
     "    \"spray_pairs\": 24,\n"
-    "    \"spray_len\": 1664,\n"
+    "    \"spray_len\": 1584,\n"
     "    \"spray_count\": 4096,\n"
     "    \"spray_spread_ms\": 300,\n"
     "    \"spray_burst_min\": 512,\n"
