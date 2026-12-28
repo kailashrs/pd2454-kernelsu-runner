@@ -14,8 +14,11 @@
  *                               name spans of SHN_UNDEF symbols, whose
  *                               names resolve against the kernel and must
  *                               stay stable
- *   .BTF                        the same swaps, confined to the BTF string
- *                               table located through the BTF header
+ *   .BTF (when present)         the same swaps, confined to the BTF string
+ *                               table located through the BTF header. A
+ *                               stripped module has no .BTF section and is
+ *                               accepted; the kernel then creates no
+ *                               /sys/kernel/btf/<name> entry either.
  *
  * Safety model (hardened after review):
  *   - EVERYTHING is validated before the first byte is written: ELF64
@@ -261,7 +264,7 @@ static int ks_rename_module(uint8_t *image, uint64_t size,
                 btf_size = ssz;
             }
         }
-        if (!strtab_size || !modinfo_size || !thismod_size || !btf_size)
+        if (!strtab_size || !modinfo_size || !thismod_size)
             return -1;
         /* targets must stay clear of the ELF header, the section table
          * and each other (paranoia: equal-length swaps make overlap
@@ -279,17 +282,21 @@ static int ks_rename_module(uint8_t *image, uint64_t size,
             };
             for (int i = 0; i < 4; i++)
             {
+                if (!t[i].sz)
+                    continue; /* optional .BTF absent */
                 if (t[i].off < hdr_hi && t[i].off + t[i].sz > hdr_lo)
                     return -1; /* overlaps the section-header table */
                 if (t[i].off < 64)
                     return -1; /* overlaps the ELF header */
                 for (int j = i + 1; j < 4; j++)
-                    if (t[i].off < t[j].off + t[j].sz &&
+                    if (t[j].sz &&
+                        t[i].off < t[j].off + t[j].sz &&
                         t[j].off < t[i].off + t[i].sz)
                         return -1;
             }
         }
         /* BTF header: fully parsed before any write */
+        if (btf_size)
         {
             const uint8_t *b = image + btf_off;
             uint32_t magic16, hdr_len = 0, type_off, type_len, str_off = 0,
@@ -449,7 +456,8 @@ static int ks_rename_module(uint8_t *image, uint64_t size,
         }
     }
 
-    /* .BTF string table. */
+    /* .BTF string table (optional: absent when the build stripped BTF). */
+    if (btf_size)
     {
         char *sbase = (char *)image + btf_off + btf_str_off;
 

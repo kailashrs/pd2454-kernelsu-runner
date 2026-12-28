@@ -346,15 +346,16 @@ int main(int argc,char **argv)
     if (!ok || parse(&m) || profile(&m) || relocations(&m) || bind_symbols(&m,slide)) {free(m.bytes);return 1;}
     /* Name hardening, strictly AFTER the name-keyed binder passes:
      * with CONFIG_KSU_HIDE_MODULE the fork unlinks itself from
-     * /proc/modules and kallsyms after init, but the module BTF
-     * registered at load time keeps /sys/kernel/btf/<name> and its
-     * ksu_* names world-readable, and an unhided build exposes every
-     * name surface.  The rename is equal-length in-place and validates
-     * the whole image (including SHN_UNDEF name spans, which are left
-     * untouched) before writing, so already-bound relocations and
-     * kernel-side name resolution are unaffected.  A duplicate-name
-     * collision would fail closed at insmod; vfcs_sec is verified not
-     * loaded on PD2454. */
+     * /proc/modules and kallsyms after init.  A module-built .BTF file
+     * would still register /sys/kernel/btf/<name> and its ksu_* names at
+     * load time, so the build strips .BTF before binding; the rename pass
+     * accepts a stripped image and, when .BTF is present, renames it too
+     * for compatibility with older images.  The rename is equal-length
+     * in-place and validates the whole image (including SHN_UNDEF name
+     * spans, which are left untouched) before writing, so already-bound
+     * relocations and kernel-side name resolution are unaffected.  A
+     * duplicate-name collision would fail closed at insmod; vfcs_sec is
+     * verified not loaded on PD2454. */
     {
         struct ks_rename_stats rst;
         if (ks_rename_module(m.bytes,m.size,&rst)) {fail("module rename pass failed");free(m.bytes);return 1;}
